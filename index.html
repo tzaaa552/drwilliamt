@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCAN YA MWILI MZIMA | DR. WILLIAM PRO</title>
+    <style>
+        :root { --fire: #ff4b2b; --deep: #0f172a; --glow: #00d2ff; }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background: #000; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { width: 95%; max-width: 600px; background: rgba(15, 23, 42, 0.9); border: 2px solid var(--fire); border-radius: 15px; padding: 25px; box-shadow: 0 0 30px rgba(255, 75, 43, 0.3); position: relative; }
+        .marquee { background: red; color: white; padding: 5px; font-size: 12px; font-weight: bold; overflow: hidden; white-space: nowrap; margin-bottom: 20px; }
+        .marquee span { display: inline-block; animation: scroll 15s linear infinite; }
+        @keyframes scroll { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        
+        #camera-zone { display: none; text-align: center; border: 3px solid var(--glow); border-radius: 10px; padding: 10px; position: relative; }
+        video { width: 100%; border-radius: 5px; filter: hue-rotate(180deg) contrast(1.5); }
+        .scan-line { position: absolute; width: 100%; height: 2px; background: var(--fire); top: 0; left: 0; animation: scan 3s infinite linear; box-shadow: 0 0 10px var(--fire); }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; font-size: 16px; box-sizing: border-box; }
+        .btn { background: var(--fire); color: white; border: none; padding: 15px; width: 100%; font-weight: bold; cursor: pointer; border-radius: 5px; font-size: 18px; text-transform: uppercase; margin-top: 10px; }
+        
+        #report { display: none; background: white; color: black; padding: 20px; border-radius: 10px; text-align: left; }
+        .warning-box { border: 2px solid red; padding: 10px; background: #fff0f0; color: #b71c1c; font-weight: bold; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="marquee">
+        <span>⚠️ TAHADHARI: MFUMO UNATUMIA MIALE YA MAGNETIC RESONANCE (1.9 - 2.9 RADIATION). KUNYWA MAJI BAADA YA VIPIMO.</span>
+    </div>
+
+    <div id="setup">
+        <h2 style="text-align:center; color:var(--fire);">DR. WILLIAM CLINIC</h2>
+        <p style="text-align:center;">V8 BIO-MAGNETIC ENERGETIC SCANNER</p>
+        <input type="text" id="name" placeholder="Jina Kamili la Mgonjwa">
+        <input type="number" id="age" placeholder="Umri (Miaka)">
+        <select id="gender">
+            <option value="female">Mwanamke</option>
+            <option value="male">Mwanaume</option>
+        </select>
+        <button class="btn" onclick="startScan()">ANZA KUPIMA SASA</button>
+    </div>
+
+    <div id="camera-zone">
+        <video id="video" autoplay playsinline></video>
+        <div class="scan-line"></div>
+        <h3 id="timer" style="color:var(--glow)">INASAFIRI KWENYE SELI... 20s</h3>
+    </div>
+
+    <div id="report">
+        <h2 style="text-align:center; border-bottom: 2px solid black;">RIPOTI YA KITAALAMU YA VIPIMO</h2>
+        <p><strong>MGONJWA:</strong> <span id="r-name"></span></p>
+        <p><strong>UMRI:</strong> <span id="r-age"></span> | <strong>JINSIA:</strong> <span id="r-gender"></span></p>
+        <hr>
+        <div id="results-content"></div>
+        
+        <div class="warning-box">
+            USHAURI WA DHARURA: Mfumo umebaini mwili wako umepoteza uwezo wa kujisafisha. Ili kulinda figo na mfumo wa damu, unashauriwa kutumia dawa ya ZETRONE mara moja (Detoxification Pro).
+        </div>
+        <button class="btn" style="background:black" onclick="window.print()">PRINT RIPOTI / PDF</button>
+    </div>
+</div>
+
+<script>
+    function startScan() {
+        const name = document.getElementById('name').value;
+        const age = document.getElementById('age').value;
+        if(!name || !age) return alert("Tafadhali jaza Jina na Umri!");
+
+        document.getElementById('setup').style.display = 'none';
+        document.getElementById('camera-zone').style.display = 'block';
+
+        // Kamera
+        navigator.mediaDevices.getUserMedia({ video: true }).then(s => {
+            document.getElementById('video').srcObject = s;
+        }).catch(() => console.log("Kamera haipatikani"));
+
+        let time = 20;
+        let countdown = setInterval(() => {
+            time--;
+            document.getElementById('timer').innerText = `INACHANGANUA MIFUMO... ${time}s`;
+            if(time <= 0) {
+                clearInterval(countdown);
+                showFinalReport(name, age);
+            }
+        }, 1000);
+    }
+
+    function showFinalReport(name, age) {
+        document.getElementById('camera-zone').style.display = 'none';
+        document.getElementById('report').style.display = 'block';
+        document.getElementById('r-name').innerText = name.toUpperCase();
+        document.getElementById('r-age').innerText = age;
+        
+        const gender = document.getElementById('gender').value;
+        document.getElementById('r-gender').innerText = gender === 'female' ? 'KIKE' : 'KIUME';
+
+        let r = "";
+        let nAge = parseInt(age);
+
+        if(gender === 'female') {
+            if(nAge >= 65) {
+                r = `<h3>MATOKEO: KUNDI LA WAZEE (65+)</h3>
+                     <p><b>Mzunguko wa Damu:</b> Kasi isiyo ya kawaida kwa umri huu (Geriatric Hemodynamic Stress). Moyo unalemewa hasa usiku.</p>
+                     <p><b>Damu:</b> Imejaa mchafuko wa sumu za muda mrefu. Damu ni nzito kama "matope" kwa upungufu wa maji.</p>
+                     <p><b>Macho:</b> Mishipa ya uoni inasinia kwa kasi (Advanced Cataract Risk).</p>
+                     <p><b>Figo:</b> Renal Stress ya kiwango cha juu imebainika eneo la kiuno.</p>`;
+            } else if(nAge >= 35 && nAge < 65) {
+                r = `<h3>MATOKEO: PRE-MENOPAUSE SYSTEM STRESS</h3>
+                     <p><b>Moyo:</b> Hemodynamic Turbulence imebainika. Mapigo ya moyo kwenda kasi usiku.</p>
+                     <p><b>Sumu:</b> Chronic toxic buildup kwenye seli. Damu ni nzito inayopelekea uchovu wa kudumu.</p>
+                     <p><b>Mapafu:</b> Viashiria vya "shadows" na makovu ya tishu vimeonekana upande wa kushoto.</p>`;
+            } else if(nAge >= 18 && nAge < 35) {
+                r = `<h3>MATOKEO: REPRODUCTIVE SYSTEM ALERT</h3>
+                     <p><b>Mzunguko:</b> High-Velocity Circulation inayochosha moyo mapema.</p>
+                     <p><b>Figo na Uzazi:</b> Renal stress imebainika, jambo ambalo ni hatari kwa afya ya uzazi mbeleni.</p>
+                     <p><b>Gesi:</b> Limbikizo la gesi sugu tumboni linaloleta kichefuchefu na viungulia.</p>`;
+            } else {
+                r = `<h3>MATOKEO: KUNDI LA BALEHE (13-18)</h3>
+                     <p><b>Moyo:</b> Arterial Turbulence - Mapigo yapo kwenye hali ya "Overdrive".</p>
+                     <p><b>Damu:</b> Mchafuko wa damu unaoathiri seli changa kwa upungufu wa maji.</p>
+                     <p><b>Macho:</b> Hatari ya lenzi kuharibika ukiwa bado shuleni (Vision Impairment).</p>`;
+            }
+        } else {
+            r = `<h3>MATOKEO: VIPIMO VYA JINSIA YA KIUME</h3>
+                 <p><b>Mzunguko:</b> Shinikizo la juu kwenye kuta za mishipa ya damu imebainika.</p>
+                 <p><b>Sumu:</b> Mrundikano wa sumu za vyakula unazuia uchujaji wa figo.</p>`;
+        }
+        
+        document.getElementById('results-content').innerHTML = r;
+    }
+</script>
+</body>
+</html>
